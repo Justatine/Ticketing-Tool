@@ -30,7 +30,7 @@ class TicketsController extends Controller implements HasMiddleware
         return [
             new Middleware(
                 ['auth', 'verified', NotAdmin::class],
-                except: ['index','show','edit','create','store','update','destroy']
+                except: ['index','public_ticket','show','edit','create','store','update','destroy']
             )
         ];
     }
@@ -43,6 +43,14 @@ class TicketsController extends Controller implements HasMiddleware
             'tickets' => $this->ticketService->getTickets(),
             'searchTerm' => $request->search,
             'ticket_card_data' => $this->ticketService->getTicketCardData()
+        ]);
+    }
+
+    public function public_ticket(Request $request)
+    {
+        return Inertia::render('Tickets', [
+            'assignees' => $this->ticketService->getTicketAssignees(),
+            'ticket_form_options' => $this->ticketService->getTicketFormOptions()
         ]);
     }
     /**
@@ -64,7 +72,7 @@ class TicketsController extends Controller implements HasMiddleware
      */
     public function store(StoreTicketRequest $request)
     {
-        // dd($request);
+        // dd($request)->throwResponse();
         $fields = $request->validated();
 
         if ($request->hasFile('image')) {

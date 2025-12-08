@@ -13,6 +13,10 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
+        if ($user->role === RoleEnum::SA->value) {
+            return true;
+        }
+
         return false;
     }
 
@@ -25,7 +29,7 @@ class UserPolicy
             return true;
         }
 
-        return false;
+        return true;
     }
 
     /**

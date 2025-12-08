@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DepartmentEnum;
 use App\Enums\RoleEnum;
 use App\Enums\TicketCategoryEnum;
 use App\Enums\TicketClassificationEnum;
@@ -22,19 +23,41 @@ class TicketService
      */
     public function store(array $data): Tickets
     {
+        if (isset($data['image']) && $data['image'] instanceof \Illuminate\Http\UploadedFile) {
+            $data['image'] = $data['image']->store('tickets', 'public');
+        }
+
+        $reporter = User::find($data['reporter_id']);
+        $assignee = User::find($data['assignee_id']);
+
+
+        if ($data['reporter_id'] == 4) {
+            $data['reporter_name'] = $data['reporter_name'] ?? 'Public User';
+            $data['reporter_email'] = $data['reporter_email'] ?? null;
+            $data['reporter_department'] = $data['reporter_department'] ?? 'Public';
+        } else {
+            $data['reporter_name'] = $reporter?->name;
+            $data['reporter_email'] = $reporter?->email;
+            $data['reporter_department'] = $reporter?->department;
+        }
+
+        $data['assignee_email'] = $assignee?->email;
+        $data['assignee_team'] = $assignee?->team;
+
         $data['status'] = 'NEW';
-        $data['reporter_email'] = User::find($data['reporter_id'])?->email;
-        $data['assignee_email'] = User::find($data['assignee_id'])?->email;
-        $data['date_reported'] = Carbon::now()->format('Y-m-d H:i:s');
-        $data['reporter_department'] = User::find($data['reporter_id'])?->department;
-        $data['assignee_team'] = User::find($data['assignee_id'])?->team;
+        $data['date_reported'] = $data['date_reported'] ?? Carbon::now();
         $data['performance'] = 'ONGOING';
         $data['sla'] = 0.80;
         $data['tat'] = 0.00;
         $data['total_tat'] = 0.00;
         $data['resolution'] = null;
+        $data['date_closed'] = null;
 
-        return Tickets::create($data);
+        $ticket = Tickets::create($data);
+
+        // event(new TicketCreated($ticket));
+
+        return $ticket->fresh(['reporter', 'assignee']);
     }
 
     /**
@@ -78,6 +101,25 @@ class TicketService
     public function destroy(Tickets $user): void
     {
         $user->delete();
+    }
+
+    public function getTicketFormOptions(): object
+    {
+        return (object) [
+            'categories' => $this->mapEnumToOptions(TicketCategoryEnum::cases()),
+            'classifications' => $this->mapEnumToOptions(TicketClassificationEnum::cases()),
+            'service_types' => $this->mapEnumToOptions(TicketServiceTypeEnum::cases()),
+            'severities' => $this->mapEnumToOptions(TicketSeverityEnum::cases()),
+            'departments' => $this->mapEnumToOptions(DepartmentEnum::cases()),
+        ];
+    }
+
+    private function mapEnumToOptions(array $cases): array
+    {
+        return collect($cases)->map(fn($val) => [
+            'value' => $val->value,
+            'label' => $val->label(),
+        ])->toArray();
     }
 
     /**

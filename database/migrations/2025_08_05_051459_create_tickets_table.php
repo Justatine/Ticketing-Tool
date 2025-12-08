@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('image')->nullable()->default(null);
             $table->foreignId('assignee_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('reporter_id')->constrained('users')->onDelete('cascade');
+            $table->string('reporter_name', 255);
             $table->string('reporter_email', 255);
             $table->string('assignee_email', 255);
             $table->string('category');
@@ -28,7 +29,7 @@ return new class extends Migration
             $table->dateTime('date_reported')->default(FacadesDB::raw('CURRENT_TIMESTAMP'));
             $table->dateTime('date_closed')->nullable()->default(null);
             $table->string('severity')->default('NORMAL');
-            $table->string('reporter_department');
+            $table->string('reporter_department')->nullable();
             $table->text('resolution')->nullable()->default(null);
             $table->string('assignee_team')->nullable()->default(null);
             $table->string('performance');

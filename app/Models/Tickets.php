@@ -12,11 +12,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Laravel\Sanctum\HasApiTokens;
 
 class Tickets extends Model
 {
     /** @use HasFactory<\Database\Factories\TicketsFactory> */
-    use HasFactory;
+    use HasFactory, HasApiTokens;
 
     protected $fillable = [
         'title',
@@ -27,6 +28,7 @@ class Tickets extends Model
         'assignee_email',
         'assignee_team',
         'reporter_id',
+        'reporter_name',
         'reporter_email',
         'category',
         'classification',
