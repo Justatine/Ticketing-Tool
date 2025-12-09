@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\DepartmentEnum;
+use App\Enums\RegionEnum;
+use App\Enums\TeamEnum;
 use App\Enums\TicketCategoryEnum;
 use App\Enums\TicketClassificationEnum;
 use App\Enums\TicketServiceTypeEnum;
@@ -27,8 +30,11 @@ class TicketsSeeder extends Seeder
         $classifications = array_map(fn($val) => $val->value, TicketClassificationEnum::cases());
         $serviceTypes = array_map(fn($val) => $val->value, TicketServiceTypeEnum::cases());
         $severities = array_map(fn($val) => $val->value, TicketSeverityEnum::cases());
+        $departments = array_map(fn($val) => $val->value, DepartmentEnum::cases());
+        $teams = array_map(fn($val) => $val->value, TeamEnum::cases());
+        $regions = array_map(fn($val) => $val->value, RegionEnum::cases());
 
-        $ticketData = collect(range(1, 20))->map(function () use ($users, $categories, $classifications, $serviceTypes, $severities) {
+        $ticketData = collect(range(1, 15))->map(function () use ($departments, $teams, $regions, $users, $categories, $classifications, $serviceTypes, $severities) {
             $reporter = $users->random();
             $assignee = $users->random();
 
@@ -46,6 +52,7 @@ class TicketsSeeder extends Seeder
                 'image' => null,
                 'assignee_id' => $assignee->id,
                 'reporter_id' => $reporter->id,
+                'reporter_name' => $reporter->name,
                 'reporter_email' => $reporter->email,
                 'assignee_email' => $assignee->email,
                 'category' => $categories[array_rand($categories)],
@@ -54,7 +61,7 @@ class TicketsSeeder extends Seeder
                 'date_reported' => $dateReported,
                 'date_closed' => $dateClosed,
                 'severity' => $severities[array_rand($severities)],
-                'reporter_department' => $reporter->department,
+                'reporter_department' => $reporter->department ?? $departments[array_rand($departments)],
                 'resolution' => in_array($status, ['CLOSED']) ? 'Issue resolved successfully.' : null,
                 'assignee_team' => $assignee->team,
                 'performance' => 'Good',

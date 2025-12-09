@@ -1,0 +1,16 @@
+[90m= [39m[34;4mApp\Models\User[39;24m {#6409
+    [34mid[39m: [35m1[39m,
+    [34mname[39m: "[32mAdmin[39m",
+    [34memail[39m: "[32madmin@gmail.com[39m",
+    [34memail_verified_at[39m: [36mnull[39m,
+    #[33mpassword[39m: "[32m$2y$12$Oubaozg8BDeK2.C1rd.zl.MgvRzUF9olmMmU5uPxE1ypeRcLA9VxG[39m",
+    [34mrole[39m: "[32mSA[39m",
+    [34mdepartment[39m: "[32mIT[39m",
+    [34mteam[39m: "[32mITPM2[39m",
+    [34mregion[39m: "[32mVIS[39m",
+    #[33mremember_token[39m: [36mnull[39m,
+    [34mcreated_at[39m: [36mnull[39m,
+    [34mupdated_at[39m: [36mnull[39m,
+    +[1mrole_label[22m: "[32mSuper Admin[39m",
+  }
+

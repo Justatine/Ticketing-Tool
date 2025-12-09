@@ -10,12 +10,13 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Tickets;
 use App\Traits\HasUserPermissions;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles, HasUserPermissions;
+    use HasFactory, Notifiable, HasRoles, HasUserPermissions, HasApiTokens;
 
     /**
      * The attributes that are mass assignable.

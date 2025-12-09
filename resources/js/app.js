@@ -10,6 +10,7 @@ import VueApexCharts from 'vue3-apexcharts';
 // for toast listeners
 import { router } from '@inertiajs/vue3';
 import { useToast } from './Composables/Toast';
+import ToastContainer from './Components/ToastContainer.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -27,6 +28,7 @@ createInertiaApp({
         //     .mount(el);
         const app = createApp({ render: () => h(App, props) })
             .use(plugin)
+            .component('ToastContainer', ToastContainer)
             .use(ZiggyVue)
             .use(VueApexCharts);
 

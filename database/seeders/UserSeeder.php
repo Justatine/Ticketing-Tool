@@ -42,6 +42,15 @@ class UserSeeder extends Seeder
                 'team' => 'INFRA',
                 'region' => 'VIS',
             ],
+            [
+                'name' => 'Guest',
+                'email' => 'guest@gmail.com',
+                'password' => Hash::make('qwe'),
+                'role' => 'USER',
+                'department' => null,
+                'team' => null,
+                'region' => null,
+            ],
         ]);
     }
 }

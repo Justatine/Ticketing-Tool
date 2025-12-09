@@ -42,7 +42,7 @@ const selectedLabel = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-4 relative z-{{ zIndex }}">
+  <div class="space-y-1 relative z-{{ zIndex }}">
     <InputLabel :value="label" />
     <Dropdown align="right" width="48">
       <template #trigger>

@@ -24,7 +24,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
 
         return Inertia::render('Users/Index',[
             'users' => $this->userService->getPaginatedUsers(10),
@@ -38,7 +38,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
 
         // return Inertia::render('Users/Create');
         return Inertia::render('Users/Create', [
@@ -54,7 +54,7 @@ class UserController extends Controller
      */
     public function store(StoreUserRequest $request)
     {
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
 
         $this->userService->store($request->validated());
 
@@ -68,7 +68,7 @@ class UserController extends Controller
     public function show(User $user)
     {
         //
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
     }
 
     /**
@@ -76,7 +76,7 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
 
         return Inertia::render('Users/Edit',[
             'user' => $user,
@@ -92,7 +92,7 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user)
     {
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
 
         $this->userService->update($user, $request->validated());
 
@@ -105,7 +105,7 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        Gate::authorize('view');
+        Gate::authorize('viewAny', User::class);
 
         $this->userService->destroy($user);
 
