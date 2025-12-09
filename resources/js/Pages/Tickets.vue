@@ -12,6 +12,7 @@ import ImageUpload from '@/Components/Tickets/ImageUpload.vue';
 import { useToast } from '@/Composables/Toast';
 import { reactive, ref } from 'vue';
 import { X } from 'lucide-vue-next';
+import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 
 const { success, error } = useToast()
 const imageKey = ref(0);
@@ -114,9 +115,9 @@ const resetForm = () => {
                 <!-- items-center -->
                 <div class="text-center sticky">
                     <img
-                        src="/assets/images/default.svg"
+                        src="/assets/images/background.png"
                         alt="Illustration"
-                        class="w-full max-w-3xl mx-auto"
+                        class="w-full max-w-3xl h-1/2 rounded-xl mx-auto"
                     />
                     <h2 class="mt-8 text-3xl font-bold text-gray-800 dark:text-white">
                         Create Support Ticket
@@ -158,18 +159,27 @@ const resetForm = () => {
 
             <div class="w-full max-w-full px-8 py-12">
                 <!-- Header -->
-                <div class="">
-                    <div class="">
+                <div class="flex justify-between">
+                    <div class="flex gap-2">
                         <Link href="/">
                             <ApplicationLogo class="h-12 fill-current text-gray-500" />
                         </Link>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+                                New Ticket
+                            </h1>
+                            <p class="text-gray-600 dark:text-gray-400 mt-1">
+                                Fill in the details below
+                            </p>
+                        </div>
                     </div>
-                    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
-                        New Ticket
-                    </h1>
-                    <p class="text-gray-600 dark:text-gray-400 mt-1">
-                        Fill in the details below
-                    </p>
+                    <div class="">
+                            <Link href="/">
+                                <PrimaryButton>
+                                    Back
+                                </PrimaryButton>
+                            </Link>
+                    </div>
                 </div>
 
                 <form @submit.prevent="submit" class="space-y-6 py-6">

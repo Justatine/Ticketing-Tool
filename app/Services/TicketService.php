@@ -13,6 +13,7 @@ use App\Enums\TicketStatusEnum;
 use App\Models\Tickets;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -130,46 +131,107 @@ class TicketService
         $user_id = Auth::id();
 
         return [
-            'total_open_new' => Tickets::whereIn('status', [TicketStatusEnum::NEW->value, TicketStatusEnum::OPEN->value])->where('assignee_id',$user_id)->count(),
-            'total_inprog' => Tickets::where('status', TicketStatusEnum::INPROG->value)->where('assignee_id',$user_id)->count(),
-            'total_closed' => Tickets::where('status', TicketStatusEnum::CLOSED->value)->where('assignee_id',$user_id)->count(),
+            'total_open_new' => Tickets::whereIn('status', [
+                    TicketStatusEnum::NEW->value,
+                    TicketStatusEnum::OPEN->value
+                ])
+                ->where(function ($query) use ($user_id) {
+                    $query->where('assignee_id', $user_id)
+                        ->orWhere('reporter_id', $user_id);
+                })
+                ->count(),
+
+            'total_inprog' => Tickets::where('status', TicketStatusEnum::INPROG->value)
+                ->where(function ($query) use ($user_id) {
+                    $query->where('assignee_id', $user_id)
+                        ->orWhere('reporter_id', $user_id);
+                })
+                ->count(),
+
+            'total_closed' => Tickets::where('status', TicketStatusEnum::CLOSED->value)
+                ->where(function ($query) use ($user_id) {
+                    $query->where('assignee_id', $user_id)
+                        ->orWhere('reporter_id', $user_id);
+                })
+                ->count(),
+
             // 'total_unresolved' => Tickets::where('status', '!=', TicketStatusEnum::CLOSED)
             //     ->whereNull('date_closed')
-            //     ->where('assignee_id',$user_id)
+            //     ->where(function ($query) use ($user_id) {
+            //         $query->where('assignee_id', $user_id)
+            //               ->orWhere('reporter_id', $user_id);
+            //     })
             //     ->count(),
-            'total_pending' => Tickets::where('status', TicketStatusEnum::PENDING->value)->where('assignee_id',$user_id)->count(),
+
+            'total_pending' => Tickets::where('status', TicketStatusEnum::PENDING->value)
+                ->where(function ($query) use ($user_id) {
+                    $query->where('assignee_id', $user_id)
+                        ->orWhere('reporter_id', $user_id);
+                })
+                ->count(),
+
             'total_failed_unresolved' => Tickets::whereNotNull('date_closed')
                 ->whereRaw('date_closed > DATE_ADD(date_reported, INTERVAL 3 HOUR)')
-                ->where('assignee_id',$user_id)
+                ->where(function ($query) use ($user_id) {
+                    $query->where('assignee_id', $user_id)
+                        ->orWhere('reporter_id', $user_id);
+                })
                 ->count(),
-            'total_voided' => Tickets::where('status', TicketStatusEnum::VOID->value)->where('assignee_id',$user_id)->count(),
+
+            'total_voided' => Tickets::where('status', TicketStatusEnum::VOID->value)
+                ->where(function ($query) use ($user_id) {
+                    $query->where('assignee_id', $user_id)
+                        ->orWhere('reporter_id', $user_id);
+                })
+                ->count(),
         ];
     }
 
     /**
      * Get all assignees for dropdown.
      */
-    public function getTickets(): array
+    public function getTickets(Request $request): array
     {
         $user_id = Auth::id();
 
-        return Tickets::with(['assignee', 'reporter'])
-            ->where(function($query) use ($user_id) {
+        $query = Tickets::with(['assignee', 'reporter'])
+            ->where(function ($q) use ($user_id) {
+                $q->where('assignee_id', $user_id)
+                ->orWhere('reporter_id', $user_id);
+            });
+
+        if ($request->search) {
+            $query->where(function ($q) use ($request) {
+                $q->where('id', $request->search)
+                ->orWhere('title', 'like', '%' . $request->search . '%')
+                ->orWhere('description', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        if ($request->type !== null) {
+
+            // Assigned to me
+            if ($request->type === '0') {
                 $query->where('assignee_id', $user_id);
-                    // ->orWhere('reporter_id', $user_id);
-            })
-            ->orderByRaw("
-                CASE WHEN status != ? THEN 0 ELSE 1 END
-            ", [TicketStatusEnum::CLOSED->value])
-            ->orderByRaw("
-                FIELD(severity, ?, ?, ?, ?)
-            ", [
+            }
+
+            // Created by me
+            if ($request->type === '1') {
+                $query->where('reporter_id', $user_id);
+            }
+        }
+
+        return $query
+            ->orderByRaw("CASE WHEN status != ? THEN 0 ELSE 1 END", [
+                TicketStatusEnum::CLOSED->value
+            ])
+            ->orderByRaw("FIELD(severity, ?, ?, ?, ?)",
+            [
                 TicketSeverityEnum::CRITICAL->value,
                 TicketSeverityEnum::HIGH->value,
                 TicketSeverityEnum::NORMAL->value,
                 TicketSeverityEnum::LOW->value
             ])
-            ->filter(request(['search', 'assignee_id']))
             ->latest()
             ->paginate(6)
             ->withQueryString()

@@ -77,7 +77,6 @@ function handleConfirm(filters) {
       </PrimaryButton>
     </div>
 
-    <!-- ✅ Active filter tags -->
     <div v-if="Object.keys(selectedFilters).length" class="mt-2 flex gap-2 flex-wrap">
       <span
         v-for="(val, key) in selectedFilters"

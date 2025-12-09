@@ -40,7 +40,7 @@ class TicketsController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         return Inertia::render('Tickets/Index', [
-            'tickets' => $this->ticketService->getTickets(),
+            'tickets' => $this->ticketService->getTickets($request),
             'searchTerm' => $request->search,
             'ticket_card_data' => $this->ticketService->getTicketCardData()
         ]);

@@ -10,26 +10,113 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Clock, Funnel, Plus, TicketSlash } from 'lucide-vue-next';
 import StatCard from '@/Components/UI/StatCard.vue';
 import { TicketCheck, TicketMinus, TicketPlus, TicketX } from 'lucide-vue-next';
+import { debounce } from 'lodash-es';
+import { ref } from 'vue';
+import FilterModal from '@/Components/Tickets/FilterModal.vue';
 
 const props = defineProps({
     tickets: Object,
     searchTerm: String,
-    ticket_card_data: Object
+    ticket_card_data: Object,
+    filters: { type: Object, default: () => ({}) },
 });
 
-const form = useForm({
-    search: props.searchTerm,
+const form = ref({
+    search: '',
 });
 
-const search = () =>{
-    router.get(route("tickets.index"),
-    {
-        search: form.search,
-        assignee_id: params.assignee_id
-    });
+const params = ref({
+  assignee_id: null,
+});
+
+// Loading state
+const loading = ref(false);
+
+const search = () => {
+  loading.value = true;
+
+  router.get(route('tickets.index'), {
+    search: form.value.search,
+    type: selectedFilters.value.type ?? null
+    // assignee_id: params.value.assignee_id,
+  }, {
+    preserveState: true,
+    replace: true,
+    onFinish: () => {
+        loading.value = false;
+    }
+  });
+};
+
+const onSearchInput = debounce(() => {search()}, 500);
+
+// Emits
+const emit = defineEmits(['update:modelValue', 'update:filters']);
+
+// Modal state
+const showModal = ref(false);
+
+// Filters state
+const selectedFilters = ref({ ...props.filters });
+
+// Functions
+function openFilterModal() {
+    showModal.value = true;
 }
 
+function closeModal() {
+    showModal.value = false;
+}
 
+const filterMap = {
+    "0": "Assigned to me",
+    "1": "Created by me",
+};
+
+function handleConfirm(filters) {
+    loading.value = true;
+
+    const mapped = {
+        type: filterMap[filters.type] ?? null
+    };
+
+    selectedFilters.value = mapped;
+    // emit('update:filters', filters);
+    console.log(selectedFilters)
+
+    router.get(route('tickets.index'), {
+        search: form.value.search,
+        type: filters.type,
+    }, {
+        preserveState: true,
+        replace: true,
+        onFinish: () => {
+            loading.value = false;
+        }
+    });
+
+    closeModal();
+}
+
+function removeFilter(key) {
+    const newFilters = { ...selectedFilters.value };
+    delete newFilters[key];
+    selectedFilters.value = newFilters;
+    loading.value = true;
+
+    router.get(route('tickets.index'), {
+        search: form.value.search,
+        ...newFilters,
+    }, {
+        preserveState: true,
+        replace: true,
+        onFinish: () => {
+            loading.value = false;
+        }
+    });
+
+    emit('update:filters', newFilters);
+}
 </script>
 
 <template>
@@ -76,6 +163,7 @@ const search = () =>{
                     :value="props.ticket_card_data.total_failed_unresolved"
                     :is-positive="true"
                     :icon="TicketX"
+                    class="border border-red-200"
                 />
                 <StatCard
                     title="Voided"
@@ -91,51 +179,90 @@ const search = () =>{
 
             <!-- Search -->
             <div class="flex items-center justify-between mb-4">
-            <!-- Search Bar -->
-            <div class="flex-1">
-                <form @submit.prevent="search">
-                <TextInput
-                    class="w-full"
-                    type="search"
-                    label=""
-                    icon="magnifying-glass"
-                    placeholder="Search title, description or ID..."
-                    v-model="form.search"
-                />
-                </form>
-            </div>
-
-            <!-- Buttons -->
-            <div class="flex gap-2 ml-4">
-                <PrimaryButton class="flex items-center gap-1">
-                    <Funnel class="w-4 h-4"/>
-                    Filter
-                </PrimaryButton>
-
-                <Link :href="route('tickets.create')">
-                    <PrimaryButton class="flex items-center gap-1">
-                        <Plus class="w-4 h-4"/>
-                        New Ticket
-                    </PrimaryButton>
-                </Link>
-            </div>
-            </div>
-
-
-            <div v-if="tickets.data.length" class="space-y-8">
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    <TicketCard
-                        v-for="ticket in tickets.data"
-                        :key="ticket.id"
-                        :ticket="ticket"
+                <!-- Search Bar -->
+                <div class="flex-1 relative">
+                    <TextInput
+                        class="w-full"
+                        type="search"
+                        label=""
+                        icon="magnifying-glass"
+                        placeholder="Search ID, title or description..."
+                        v-model="form.search"
+                        @input="onSearchInput"
                     />
                 </div>
 
-                <PaginationLinks :paginator="tickets" />
+                <!-- Buttons -->
+                <div class="flex gap-2 ml-4">
+                    <PrimaryButton class="flex items-center gap-1" @click="openFilterModal">
+                        <Funnel class="w-4 h-4"/>
+                        Filter
+                    </PrimaryButton>
+
+                    <Link :href="route('tickets.create')">
+                        <PrimaryButton class="flex items-center gap-1">
+                            <Plus class="w-4 h-4"/>
+                            New Ticket
+                        </PrimaryButton>
+                    </Link>
+
+                    <!-- Filter modal -->
+                    <FilterModal
+                        :show="showModal"
+                        @close="closeModal"
+                        @confirm="handleConfirm"
+                    />
+                </div>
             </div>
 
-            <div v-else class="text-gray-500 dark:text-gray-400 text-center py-10">
-                No tickets found.
+            <!-- Filter badges -->
+            <div v-if="Object.keys(selectedFilters).length" class="py-4 flex gap-2 flex-wrap">
+                <span
+                    v-for="(val, key) in selectedFilters"
+                    :key="key"
+                    class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-700"
+                >
+                    {{ key }}: {{ val }}
+                    <button
+                        type="button"
+                        @click="removeFilter(key)"
+                        class="ml-2 text-blue-500 hover:text-blue-800"
+                        >
+                        &times;
+                    </button>
+                </span>
+            </div>
+
+            <!-- Loader (can be an icon or spinner) -->
+            <div class="relative">
+                <!-- Loader overlay -->
+                <div
+                    v-if="loading"
+                    class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-50 z-50"
+                >
+                    <svg class="animate-spin h-10 w-10 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                </div>
+
+                <!-- Tickets list -->
+                <div v-if="tickets.data.length" class="space-y-8 opacity-90" :class="{ 'opacity-50 pointer-events-none': loading }">
+                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <TicketCard
+                            v-for="ticket in tickets.data"
+                            :key="ticket.id"
+                            :ticket="ticket"
+                        />
+                    </div>
+
+                    <PaginationLinks :paginator="tickets" />
+                </div>
+
+                <div v-else class="text-gray-500 dark:text-gray-400 text-center py-10">
+                    No tickets found.
+                </div>
+
             </div>
 
         </div>

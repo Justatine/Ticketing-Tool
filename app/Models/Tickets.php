@@ -110,7 +110,8 @@ class Tickets extends Model
         if ($filters['search'] ?? false) {
             $query->where(function($f) {
                 $f->where('title', 'like', '%'.request('search').'%')
-                ->orWhere('description', 'like', '%'.request('search').'%' );
+                ->orWhere('description', 'like', '%'.request('search').'%' )
+                ->orWhere('id', 'like', '%'.request('search').'%' );
             });
         }
 

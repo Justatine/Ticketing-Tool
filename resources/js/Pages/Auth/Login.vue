@@ -74,8 +74,8 @@ const submit = () => {
                     <Checkbox name="remember" v-model:checked="form.remember" />
                     <span class="ms-2 text-sm text-gray-600">Remember me</span>
                 </label>
+                <!-- v-if="canResetPassword" -->
                 <Link
-                    v-if="canResetPassword"
                     :href="route('password.request')"
                     class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 >
@@ -91,6 +91,15 @@ const submit = () => {
                 >
                     {{ form.processing ? 'Logging in...' : 'Login' }}
                 </PrimaryButton>
+            </div>
+
+            <div class="mt-12 flex items-center justify-center">
+                <Link
+                    href="/public/tickets"
+                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                >
+                    Create support ticket without account
+                </Link>
             </div>
         </form>
     </GuestLayout>

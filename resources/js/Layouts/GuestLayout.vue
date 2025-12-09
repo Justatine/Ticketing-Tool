@@ -35,7 +35,7 @@ import ToastContainer from '@/Components/ToastContainer.vue';
 
         <div class="hidden lg:block lg:col-span-8 bg-gray-100 dark:bg-gray-900">
             <img
-                src="/assets/images/default.svg"
+                src="/assets/images/background.png"
                 alt="Illustration"
                 class="w-full h-screen object-cover"
             />
