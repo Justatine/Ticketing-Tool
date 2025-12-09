@@ -60,7 +60,8 @@ class TicketApiController extends Controller
             return response()
                 ->json([
                     "message" => "Ticket has been created successfully",
-                    "data" => new TicketResource($ticket)
+                    "data" => new TicketResource($ticket),
+                    "success" => true,
                 ])
                 ->setStatusCode(201);
 

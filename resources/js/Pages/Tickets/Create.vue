@@ -10,9 +10,11 @@ import ImageUpload from '@/Components/Tickets/ImageUpload.vue';
 import InputError from '@/Components/InputError.vue';
 import Dropdown from '@/Components/Forms/Dropdowns/Tickets/Dropdown.vue';
 import Textarea from '@/Components/Textarea.vue';
+import { useToast } from '@/Composables/Toast';
 
 const params = route().params;
 const page = usePage();
+const { success, error } = useToast()
 
 const props = defineProps({
   assignees: Object,
@@ -41,7 +43,7 @@ const form = useForm({
 const submit = () => {
   form.post(route('tickets.store'), {
     onSuccess: () => {
-      success('User Created', 'Ticket created')
+      success('Ticket Created', 'Ticket has been successfully created.')
     },
     onError: (errors) => {
       error('Create Failed', 'Please fix the errors and try again.')

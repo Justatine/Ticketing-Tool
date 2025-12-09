@@ -58,7 +58,8 @@ const selectUser = (id) => {
 
     <div class="flex justify-between pt-2">
         <p class="text-xs text-gray-500 dark:text-gray-400">
-            Requested by: {{ ticket.reporter?.name }}
+            <!-- Requested by: {{ ticket.reporter?.name }} -->
+            Requested by: {{ ticket.reporter_name }}
         </p>
         <Link
             :href="route('tickets.show', ticket.id)"

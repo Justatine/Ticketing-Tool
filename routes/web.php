@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\TicketApiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -28,12 +29,10 @@ Route::get('/', function () {
 //     return Inertia::render('Dashboard');
 // })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::prefix('public/tickets')->group(function () {
+// Public routes
+Route::prefix('/public/tickets')->group(function () {
     Route::get('/', [TicketsController::class, 'public_ticket'])
         ->name('public.ticket');
-
-    Route::post('/create', [TicketsController::class, 'store'])
-        ->name('public.ticket.create');
 });
 
 Route::middleware(['auth', EnsureEmailIsVerified::class])->group(function () {

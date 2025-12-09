@@ -29,3 +29,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Additional ticket routes
     Route::post('tickets/{id}/restore', [TicketApiController::class, 'restore']);
 });
+
+// Public routes
+Route::prefix('public/tickets')->group(function(){
+    Route::post('/create', [TicketApiController::class, 'store']);
+});
