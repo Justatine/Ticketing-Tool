@@ -117,7 +117,7 @@ const resetForm = () => {
                     <img
                         src="/assets/images/background.png"
                         alt="Illustration"
-                        class="w-full max-w-3xl h-1/2 rounded-xl mx-auto"
+                        class="w-full max-w-3xl h-1/2 rounded-xl mx-auto object-cover"
                     />
                     <h2 class="mt-8 text-3xl font-bold text-gray-800 dark:text-white">
                         Create Support Ticket

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Http\Requests\StoreTicketsRequest;
 use App\Http\Requests\Tickets\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketsRequest;
+use App\Services\EmailService;
 use App\Services\TicketService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,15 +16,18 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class TicketsController extends Controller implements HasMiddleware
 {
     protected TicketService $ticketService;
+    protected EmailService $emailService;
 
-    public function __construct(TicketService $ticketService)
+    public function __construct(TicketService $ticketService, EmailService $emailService)
     {
         $this->ticketService = $ticketService;
+        $this->emailService = $emailService;
     }
 
     public static function middleware(){
@@ -80,7 +84,13 @@ class TicketsController extends Controller implements HasMiddleware
                 ->put('images/tickets', $request->image);
         }
 
-        $this->ticketService->store($fields);
+        $ticket = $this->ticketService->store($fields);
+
+        // Load users
+        $reporter = User::findOrFail($ticket->reporter_id);
+        $assignee = User::findOrFail($ticket->assignee_id);
+
+        $this->emailService->send($ticket, $reporter, $assignee);
 
         return redirect()
             ->route('tickets.index')
@@ -133,14 +143,49 @@ class TicketsController extends Controller implements HasMiddleware
             if ($ticket->image) {
                 Storage::disk('public')->delete($ticket->image);
             }
-
             $fields['image'] =  Storage::disk('public')->put('images/tickets', $request->image);
         }else{
             $fields['image'] = $ticket->image;
         }
+
+        // Get old status before update
+        $oldStatus = $ticket->status;
+        Log::info('Before update - Old Status: ' . $oldStatus);
+
         // $request->user()->tickets()->create($fields);
         // Tickets::create($fields);
         $this->ticketService->update($ticket, $fields);
+
+        $ticket->refresh();
+
+        Log::info('After update - New Status: ' . $ticket->status);
+        Log::info('Status changed: ' . ($oldStatus !== $ticket->status ? 'YES' : 'NO'));
+
+        // Check if status changed
+        if ($oldStatus !== $ticket->status) {
+            Log::info('Sending email...');
+
+            // Load users
+            $reporter = User::findOrFail($ticket->reporter_id);
+            $assignee = User::findOrFail($ticket->assignee_id);
+
+            // Get current user who made the update
+            $updater = $request->user();
+
+            // Determine sender and receiver based on who updated
+            if ($updater->id === $reporter->id) {
+                // Reporter updated, send to assignee
+                $sender = $reporter;
+                $receiver = $assignee;
+            } else {
+                // Assignee updated, send to reporter
+                $sender = $assignee;
+                $receiver = $reporter;
+            }
+
+            // Send status update email
+            $this->emailService->sendStatusUpdate($ticket, $sender, $receiver, $oldStatus);
+        }
 
         return redirect()->route('tickets.index')->with('status','Ticket updated');
     }

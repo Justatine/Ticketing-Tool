@@ -54,9 +54,9 @@ class TicketsPolicy
      */
     public function update(User $user, Tickets $ticket): bool
     {
-        if ($ticket->status === TicketStatusEnum::CLOSED->value) {
-            return false;
-        }
+        // if ($ticket->status === TicketStatusEnum::CLOSED->value) {
+        //     return false;
+        // }
 
         if ($user->role === RoleEnum::SA) {
             return true;

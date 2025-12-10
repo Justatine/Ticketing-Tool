@@ -137,7 +137,7 @@ const submit = () => {
                   />
                   <div>
                     <InputLabel value="Status" />
-                    <div class="mt-4 px-4 py-2 bg-gray-50 dark:bg-slate-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-500 dark:text-gray-400">
+                    <div class="mt-1 px-4 py-2 bg-gray-50 dark:bg-slate-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-500 dark:text-gray-400">
                       Open (Default)
                     </div>
                   </div>
@@ -200,11 +200,11 @@ const submit = () => {
 
           <!-- Submit Button -->
           <div class="mt-6 flex justify-end">
-            <PrimaryButton :disabled="form.processing" class="px-8">
+            <PrimaryButton :disabled="form.processing" class="px-8" :class="{ 'opacity-25': form.processing }">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4 mr-2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>
-              Create Ticket
+              {{ form.processing ? "Creating Ticket..." : "Create Ticket" }}
             </PrimaryButton>
           </div>
         </form>
